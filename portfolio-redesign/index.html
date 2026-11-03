@@ -45,7 +45,7 @@ p{margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb, var(--paper) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
-.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 16px/1 var(--display)}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px/1 var(--display);letter-spacing:-0.02em}
 .mark span{font:600 15px/1 var(--arabic);color:var(--muted)}
 nav{display:flex;gap:22px;font-size:15px}
 nav a{text-decoration:none;color:var(--muted)}
@@ -150,7 +150,7 @@ footer .wrap{padding-block:24px;display:flex;justify-content:space-between;flex-
 
 <header>
   <div class="wrap">
-    <a class="mark" href="#top">Zakaria Brahimi <span class="ar" lang="ar">زكرياء</span></a>
+    <a class="mark" href="#top"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="20.5" r="5.5" fill="var(--ink)"></circle><circle cx="54" cy="22.5" r="3.5" fill="var(--accent)"></circle><rect x="6" y="26" width="52" height="3" rx="1.5" fill="var(--ink)"></rect><path d="M27 29 L21 44 L33 44 Z" fill="var(--ink)"></path><rect x="14" y="47" width="26" height="3" rx="1.5" fill="var(--ink)"></rect></svg>zakaria brahimi</a>
     <nav aria-label="Sections">
       <a href="#building">Building</a>
       <a href="#how">How I work</a>
@@ -256,7 +256,7 @@ footer .wrap{padding-block:24px;display:flex;justify-content:space-between;flex-
   <section id="how">
     <div class="wrap">
       <div class="sec-head">
-        <h2>How I make product calls</h2>
+        <h2>How I weigh product calls</h2>
         <p>Four rules I keep coming back to. Each one is a real decision in something I shipped.</p>
       </div>
       <div class="principles">
@@ -321,7 +321,7 @@ footer .wrap{padding-block:24px;display:flex;justify-content:space-between;flex-
 
   <section id="contact" class="contact">
     <div class="wrap">
-      <p class="label">Contact</p>
+      <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="20.5" r="5.5" fill="var(--ink)"></circle><circle cx="54" cy="22.5" r="3.5" fill="var(--accent)"></circle><rect x="6" y="26" width="52" height="3" rx="1.5" fill="var(--ink)"></rect><path d="M27 29 L21 44 L33 44 Z" fill="var(--ink)"></path><rect x="14" y="47" width="26" height="3" rx="1.5" fill="var(--ink)"></rect></svg>
       <h2 style="margin-top:16px">Building for North Africa? Let's talk.</h2>
       <p class="lede">Open to product leadership roles, advisory work on fintech and SaaS in the region, and speaking.</p>
       <div class="cta">
@@ -341,7 +341,7 @@ footer .wrap{padding-block:24px;display:flex;justify-content:space-between;flex-
 <footer>
   <div class="wrap">
     <span>Zakaria Abdessamed Brahimi · <span class="ar" lang="ar">زكرياء عبد الصمد براهيمي</span></span>
-    <span>Algiers · UTC+1</span>
+    <span>Product, in balance. · Algiers · UTC+1</span>
   </div>
 </footer>
 
