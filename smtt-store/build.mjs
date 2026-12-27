@@ -32,7 +32,7 @@ const vars = {
   PHONE: "0" + whatsapp.slice(3),
   OG: host ? `<meta property="og:image" content="https://${host}/og.jpg">` : "",
   CSS: src("style.css").replace(/\n/g, ""),
-  PICS: [2, 3, 4, 5].map((n) => `<img src="/case-${n}.webp" width="500" height="500" loading="lazy" alt="غلاف SMTT أسود، صورة ${n}">`).join(""),
+  PICS: [2, 3, 4, 5, 6, 7].map((n) => `<img src="/case-${n}.webp" width="500" height="500" loading="lazy" alt="غلاف SMTT أسود، صورة ${n}">`).join(""),
   DATA: JSON.stringify({ price, whatsapp, types, colors, delivery, models }).replace(/</g, "\\u003c"),
   JS: src("app.js"),
 };

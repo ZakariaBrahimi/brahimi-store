@@ -1,6 +1,6 @@
 // Everything the shop owner may change lives here and in the two files beside it.
 export default {
-  storeName: "", // REQUIRED: the build refuses to publish while this is empty
+  storeName: "Coqa DZ",
   price: 1600,
   whatsapp: "213563286169", // 0563286169
   pixelId: "1117151633587369", // "ayoub 16"
