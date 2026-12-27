@@ -1,0 +1,7 @@
+{
+  "name": "sarih-shop",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@neondatabase/serverless": "1.2.2" }
+}

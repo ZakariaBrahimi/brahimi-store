@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>الطلبات</title>
+<style>
+@font-face{font-family:Alx;src:url(/alexandria-ar.woff2);font-weight:100 900;unicode-range:U+0600-06FF}
+@font-face{font-family:Alx;src:url(/alexandria-la.woff2);font-weight:100 900;unicode-range:U+0000-00FF}
+*{box-sizing:border-box;margin:0}body{font:400 16px/1.6 Alx,system-ui,sans-serif;background:#f4f2f8;color:#17131f}
+main{width:min(100% - 32px,760px);margin:auto;padding-block:20px 60px}h1{font-size:26px}
+input,select,button{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:2px solid #dcd8e6;background:#fff;padding:0 14px}
+button{background:#17131f;color:#fff;border-color:#17131f;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #17131f;outline-offset:2px}
+#login{display:grid;gap:12px;max-width:380px;margin-top:20px}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:14px}.bar button{background:#fff;color:#17131f}
+.o{background:#fff;border-radius:14px;padding:16px;margin-top:10px;display:grid;gap:4px}.o.new{box-shadow:inset 0 0 0 2px #b79cff}
+.h{display:flex;justify-content:space-between;gap:10px;font-weight:700}.mut{color:#5e5968;font-size:14px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.act a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;font-weight:700;color:#0d7a42}
+.err{color:#b01818;font-weight:600}[hidden]{display:none!important}
+</style></head><body><main><h1>الطلبات</h1>
+<form id="login"><label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password" dir="ltr" required><button>دخول</button></form>
+<p class="err" id="err" role="alert" hidden></p>
+<div id="app" hidden><div class="bar"><select id="f" aria-label="الحالة"></select><button id="re" type="button">تحديث</button><button id="csv" type="button">تحميل Excel (CSV)</button><button id="out" type="button">خروج</button></div><p class="mut" id="n" role="status"></p><div id="list"></div></div>
+</main><script>
+const $ = (i) => document.getElementById(i);
+const ST = { new: "جديد", confirmed: "مؤكد", shipped: "تبعث", delivered: "وصل", cancelled: "ملغي" };
+const MODE = { home: "للدار", desk: "للمكتب" };
+const store = { get: () => { try { return localStorage.pw || ""; } catch { return ""; } }, set: (v) => { try { localStorage.pw = v; } catch {} } };
+let pw = store.get(), rows = [];
+const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const fail = (m) => { $("err").textContent = m; $("err").hidden = !m; };
+async function api(method, body) {
+  const r = await fetch("/api/admin", { method, headers: { authorization: "Bearer " + pw, "content-type": "application/json" }, body: body && JSON.stringify(body) });
+  if (r.status === 401) { store.set(""); $("app").hidden = true; $("login").hidden = false; throw new Error("كلمة السر غالطة"); }
+  if (!r.ok) throw new Error("كاين مشكل. عاود من بعد.");
+  return r.json();
+}
+async function load() {
+  try { rows = await api("GET"); store.set(pw); fail(""); $("login").hidden = true; $("app").hidden = false; draw(); }
+  catch (e) { fail(e.message); }
+}
+function draw() {
+  const list = rows.filter((o) => !$("f").value || o.status === $("f").value);
+  const fresh = rows.filter((o) => o.status === "new").length;
+  document.title = (fresh ? "(" + fresh + ") " : "") + "الطلبات";
+  $("n").textContent = list.length ? "عدد الطلبات: " + list.length : "ما كاين حتى طلب هنا.";
+  $("list").replaceChildren(...list.map((o) => {
+    const s = el("select", { onchange: async () => { try { await api("PATCH", { id: o.id, status: s.value }); o.status = s.value; fail(""); draw(); } catch (e) { s.value = o.status; fail(e.message); } } },
+      ...Object.entries(ST).map(([v, t]) => el("option", { value: v, selected: v === o.status }, t)));
+    s.setAttribute("aria-label", "حالة الطلب " + o.number);
+    return el("div", { className: "o " + o.status },
+      el("div", { className: "h" }, el("span", {}, "#" + o.number + " ", el("bdi", { dir: "ltr" }, o.model)), el("span", {}, o.price + o.delivery + " دج")),
+      el("div", {}, o.type + " · " + o.color),
+      el("div", {}, o.name + " · ", el("bdi", { dir: "ltr" }, o.phone)),
+      el("div", {}, o.wilaya + " · " + MODE[o.mode] + " (" + o.delivery + " دج)" + (o.address ? " · " + o.address : "")),
+      el("div", { className: "mut" }, new Date(o.created_at).toLocaleString("fr-DZ", { timeZone: "Africa/Algiers" })),
+      el("div", { className: "act" }, s, el("a", { href: "tel:" + o.phone }, "اتصل"), el("a", { href: "https://wa.me/213" + o.phone.slice(1), target: "_blank", rel: "noopener" }, "واتساب")));
+  }));
+}
+$("f").append(el("option", { value: "" }, "كل الطلبات"), ...Object.entries(ST).map(([v, t]) => el("option", { value: v }, t)));
+$("f").onchange = draw;
+$("re").onclick = load;
+$("out").onclick = () => { store.set(""); location.reload(); };
+$("login").onsubmit = (e) => { e.preventDefault(); pw = $("pw").value.trim(); load(); };
+$("csv").onclick = () => {
+  // A leading = + - @ would run as a formula in Excel.
+  const c = (v) => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+  const out = [["رقم", "التاريخ", "الحالة", "الاسم", "الهاتف", "الولاية", "التوصيل", "العنوان", "الموديل", "النوع", "اللون", "السعر", "سعر التوصيل", "المجموع"],
+    ...rows.map((o) => [o.number, new Date(o.created_at).toLocaleString("fr-DZ", { timeZone: "Africa/Algiers" }), ST[o.status], o.name, o.phone.replace(/(\d{4})(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4"), o.wilaya, MODE[o.mode], o.address, o.model, o.type, o.color, o.price, o.delivery, o.price + o.delivery])];
+  const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + out.map((r) => r.map(c).join(",")).join("\r\n")], { type: "text/csv" })), download: "orders.csv" });
+  a.click();
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").hidden) load(); });
+if (pw) load();
+</script></body></html>

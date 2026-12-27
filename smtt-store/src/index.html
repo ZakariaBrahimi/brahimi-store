@@ -44,22 +44,34 @@ fbq('init','{{PIXEL}}');fbq('track','PageView');
 <section class="w" aria-labelledby="ph"><h2 id="ph">شوفها من قريب</h2>
 <div class="pics" tabindex="0" role="region" aria-label="صور المنتج">{{PICS}}</div></section>
 <section class="sec w" aria-labelledby="fh"><h2 id="fh">أسئلة يسقسيوها بزاف</h2>
-<details><summary>كيفاش نطلب؟</summary><p>حوّس على موديل تليفونك، اضغط على "اطلب عبر واتساب"، اختار النوع والولاية، وتتحل المحادثة برسالة واجدة. ابعثها برك.</p></details>
+<details><summary>كيفاش نطلب؟</summary><p>حوّس على موديل تليفونك، اضغط على "اطلب"، اختار النوع والولاية، اكتب اسمك ورقمك وأكّد. وإذا تحب، اطلب عبر واتساب برسالة واجدة.</p></details>
 <details><summary>كيفاش نخلّص؟</summary><p>الدفع عند الاستلام: تخلّص كي توصلك السلعة.</p></details>
 <details><summary>شحال التوصيل؟</summary><p>على حساب الولاية. كي تختار ولايتك يبانلك سعر التوصيل والمجموع قبل ما تبعث الطلب. ما لقيتش ولايتك في القائمة؟ اسقسينا في واتساب.</p></details>
 <details><summary>واش من أنواع وألوان كاينين؟</summary><p>كاين أنتيشوك وبوشات SMTT، باللون الأسود.</p></details>
 <details><summary>ما نعرفش موديل تليفوني، واش ندير؟</summary><p>ادخل للإعدادات (Paramètres) ثم "À propos du téléphone" وتلقى الاسم تما. ولا اسقسينا في واتساب ونعاونوك.</p></details>
 </section></main>
 <footer><div class="w"><bdi dir="ltr">{{NAME}}</bdi><span>واتساب: <a id="foot" target="_blank" rel="noopener" dir="ltr">{{PHONE}}</a></span></div></footer>
-<dialog id="dlg" aria-labelledby="dm"><div class="sh">
+<dialog id="dlg" aria-labelledby="dm"><form class="sh" id="form" novalidate>
 <header><h2 id="dm"></h2><button class="x" id="x" type="button" aria-label="سكّر">×</button></header>
 <fieldset><legend>النوع</legend><div class="seg" id="types"></div></fieldset>
 <fieldset><legend>اللون</legend><div class="seg" id="colors"></div></fieldset>
 <div><label class="lb" for="wil">الولاية</label><select id="wil"></select><p class="err" id="err" role="alert" hidden>اختار ولايتك باش نحسبولك التوصيل</p></div>
 <fieldset id="modeF" hidden><legend>وين يوصلك؟</legend><div class="seg" id="modes"></div></fieldset>
+<div><label class="lb" for="name">الاسم الكامل</label><input class="in" id="name" name="name" autocomplete="name" maxlength="80" required><p class="err" id="name-e" hidden>اكتب اسمك</p></div>
+<div><label class="lb" for="phone">رقم الهاتف</label><input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" required><p class="err" id="phone-e" hidden>الرقم لازم يبدا بـ05 ولا 06 ولا 07 وفيه 10 أرقام</p></div>
+<div id="addrF" hidden><label class="lb" for="address">البلدية والعنوان</label><input class="in" id="address" name="address" autocomplete="street-address" maxlength="200"><p class="err" id="address-e" hidden>اكتب البلدية والعنوان باش يوصلك للدار</p></div>
+<input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
 <dl aria-live="polite"><div><dt>السلعة</dt><dd>{{PRICE}} دج</dd></div><div><dt>التوصيل</dt><dd id="del"></dd></div><div class="tot"><dt>المجموع</dt><dd id="tot"></dd></div></dl>
-<a class="btn wa" id="send" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>اطلب عبر واتساب</a>
+<p class="err" id="fail" role="alert" hidden></p>
+<button class="btn" id="submit" type="submit">أكّد الطلب</button>
 <p class="cod">الدفع عند الاستلام</p>
+<a class="alt" id="send" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>ولا اطلب عبر واتساب</a>
+</form>
+<div class="sh" id="done" tabindex="-1" hidden>
+<h2>طلبك تسجّل</h2>
+<dl><div><dt>رقم الطلب</dt><dd id="d-n"></dd></div><div><dt>الموديل</dt><dd id="d-m"></dd></div><div><dt>النوع</dt><dd id="d-t"></dd></div><div><dt>الهاتف</dt><dd id="d-p" dir="ltr"></dd></div><div class="tot"><dt>تخلّص عند الاستلام</dt><dd id="d-s"></dd></div></dl>
+<button class="btn" id="ok" type="button">رجوع للمتجر</button>
+<a class="alt" id="d-w" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>حاب تبدّل حاجة؟ كلّمنا في واتساب</a>
 </div></dialog>
 <script>const D={{DATA}};
 {{JS}}</script>

@@ -24,11 +24,6 @@ function el(tag, props, ...kids) {
   e.append(...kids);
   return e;
 }
-function icon() {
-  const t = document.createElement("template");
-  t.innerHTML = '<svg aria-hidden="true"><use href="#wa"/></svg>';
-  return t.content;
-}
 function dot(c) {
   const d = el("i", { className: "dot" });
   d.style.background = c.hex;
@@ -38,8 +33,8 @@ function dot(c) {
 function render() {
   const r = results();
   $("list").replaceChildren(...r.slice(0, limit).map((m) => {
-    const b = el("button", { type: "button", className: "btn wa", onclick: () => openOrder(m) }, icon(), "اطلب عبر واتساب");
-    b.setAttribute("aria-label", "اطلب عبر واتساب: " + m.name);
+    const b = el("button", { type: "button", className: "btn", onclick: () => openOrder(m) }, "اطلب");
+    b.setAttribute("aria-label", "اطلب " + m.name);
     return el("li", { className: "m" },
       el("div", {},
         el("h3", {}, el("bdi", { dir: "ltr" }, m.name)),
@@ -72,6 +67,11 @@ $("go").onclick = (e) => {
 };
 
 // Order sheet
+// crypto.randomUUID is missing on older phones.
+function newId() {
+  const h = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
+}
 const radios = (box, name, items) => box.replaceChildren(...items.map((it, i) =>
   el("label", {}, el("input", { type: "radio", name, value: it.value, checked: i === 0, onchange: update }), el("span", {}, ...it.label))));
 const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
@@ -81,8 +81,13 @@ radios($("types"), "type", D.types.map((t) => ({ value: t, label: [t] })));
 radios($("colors"), "color", D.colors.map((c) => ({ value: c.name, label: [dot(c), c.name] })));
 $("wil").append(el("option", { value: "" }, "اختار ولايتك"), ...D.delivery.map((w, i) => el("option", { value: i }, w.name)));
 
+let orderId = null, sending = false;
 function openOrder(m) {
   model = m;
+  orderId = newId();
+  $("form").hidden = false;
+  $("done").hidden = true;
+  $("fail").hidden = true;
   $("dm").replaceChildren(el("bdi", { dir: "ltr" }, m.name));
   $("err").hidden = true;
   $("wil").removeAttribute("aria-invalid");
@@ -102,6 +107,7 @@ function update() {
   const w = $("wil").value === "" ? null : D.delivery[$("wil").value];
   const mode = picked("mode");
   const fee = w ? w[mode] : null;
+  $("addrF").hidden = mode !== "home";
   $("del").textContent = w ? dz(fee) : "اختار الولاية";
   $("tot").textContent = w ? dz(D.price + fee) : "–";
   // LRM keeps a trailing "+" on the right side of the model name in an RTL chat.
@@ -118,18 +124,69 @@ function update() {
   ].join("\n")) : "#";
 }
 $("wil").onchange = pickWilaya;
+function flag(id, bad) {
+  $(id === "wil" ? "err" : id + "-e").hidden = !bad;
+  if (bad) $(id).setAttribute("aria-invalid", "true"); else $(id).removeAttribute("aria-invalid");
+  return bad;
+}
 $("send").onclick = (e) => {
-  if ($("wil").value === "") {
-    e.preventDefault();
-    $("err").hidden = false;
-    $("wil").setAttribute("aria-invalid", "true");
-    $("wil").focus();
-    return;
-  }
+  if (flag("wil", $("wil").value === "")) { e.preventDefault(); $("wil").focus(); return; }
   fbq("track", "Contact", { content_name: model.name, content_category: picked("type") });
-  // Completed order form. WhatsApp does not report whether the message was then sent.
+  // Order prepared for WhatsApp, which does not report whether the message was then sent.
   fbq("track", "Lead", { content_name: model.name, content_category: picked("type"), value: D.price, currency: "DZD" });
 };
+
+const phoneOk = (v) => /^0[567]\d{8}$/.test(v.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s().\-]/g, "").replace(/^(\+|00)213/, "0").replace(/^00/, "0"));
+const bad = {
+  wil: () => $("wil").value === "",
+  name: () => $("name").value.trim().length < 2,
+  phone: () => !phoneOk($("phone").value),
+  address: () => picked("mode") === "home" && $("address").value.trim().length < 3,
+};
+for (const id of ["name", "phone", "address"]) $(id).oninput = () => { if ($(id).hasAttribute("aria-invalid")) flag(id, bad[id]()); };
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  if (sending) return;
+  const wrong = Object.keys(bad).filter((id) => flag(id, bad[id]()));
+  if (wrong.length) { $(wrong[0]).focus(); return; }
+  const m = model, id = orderId, type = picked("type");
+  const order = {
+    id, model: m.name, type, color: picked("color"), wilaya: D.delivery[$("wil").value].name, mode: picked("mode"),
+    name: $("name").value, phone: $("phone").value, address: $("address").value, website: $("website").value,
+  };
+  sending = true;
+  $("submit").disabled = true;
+  $("submit").textContent = "راه يتسجّل...";
+  $("fail").hidden = true;
+  let r = {};
+  try {
+    const res = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(order), signal: AbortSignal.timeout?.(20000) });
+    r = await res.json();
+  } catch { /* offline or timed out: handled below, and the same id makes a retry safe */ }
+  sending = false;
+  $("submit").disabled = false;
+  $("submit").textContent = "أكّد الطلب";
+  if (!r.number) {
+    $("fail").textContent = r.error === "many" ? "درت بزاف طلبات بهذا الرقم. كلّمنا في واتساب." : "ما قدرناش نأكدو الطلب، شوف الكونيكسيون وعاود اضغط. ما يتسجلش مرتين.";
+    $("fail").hidden = false;
+    return;
+  }
+  // Only a saved order counts as a purchase. eventID stops Meta counting it twice.
+  fbq("track", "Purchase", { content_name: m.name, content_category: type, content_type: "product", value: D.price, currency: "DZD" }, { eventID: id });
+  $("d-n").textContent = r.number;
+  $("d-m").replaceChildren(el("bdi", { dir: "ltr" }, m.name));
+  $("d-t").textContent = type;
+  $("d-p").textContent = order.phone;
+  $("d-s").textContent = dz(r.total);
+  $("d-w").href = wa("السلام عليكم، بخصوص الطلب رقم " + r.number);
+  $("form").hidden = true;
+  $("done").hidden = false;
+  $("dlg").scrollTop = 0;
+  $("done").focus();
+};
+$("ok").onclick = () => $("dlg").close();
+$("d-w").onclick = () => fbq("track", "Contact", { content_name: "after order" });
 $("miss").onclick = () => fbq("track", "Contact", { content_name: "ما لقيتش موديلي" });
 $("foot").href = wa("السلام عليكم");
 $("foot").onclick = () => fbq("track", "Contact", { content_name: "footer" });
