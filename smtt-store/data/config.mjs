@@ -1,6 +1,6 @@
 // Everything the shop owner may change lives here and in the two files beside it.
 export default {
-  storeName: "Coqa DZ",
+  storeName: "Sarih Shop",
   price: 1600,
   whatsapp: "213563286169", // 0563286169
   pixelId: "1117151633587369", // "ayoub 16"
