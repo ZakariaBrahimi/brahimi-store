@@ -127,6 +127,8 @@ $("send").onclick = (e) => {
     return;
   }
   fbq("track", "Contact", { content_name: model.name, content_category: picked("type") });
+  // Completed order form. WhatsApp does not report whether the message was then sent.
+  fbq("track", "Lead", { content_name: model.name, content_category: picked("type"), value: D.price, currency: "DZD" });
 };
 $("miss").onclick = () => fbq("track", "Contact", { content_name: "ما لقيتش موديلي" });
 $("foot").href = wa("السلام عليكم");
