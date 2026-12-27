@@ -1,0 +1,136 @@
+const $ = (id) => document.getElementById(id);
+const PAGE = 12;
+const dz = (n) => n + " دج";
+const wa = (text) => "https://wa.me/" + D.whatsapp + "?text=" + encodeURIComponent(text);
+const AR = { "ايفون": "iphone", "آيفون": "iphone", "أيفون": "iphone", "سامسونج": "samsung", "سامسونغ": "samsung", "جالاكسي": "galaxy", "غالاكسي": "galaxy", "شاومي": "xiaomi", "شياومي": "xiaomi", "ريدمي": "redmi", "رادمي": "redmi", "بوكو": "poco", "اوبو": "oppo", "أوبو": "oppo", "رينو": "reno", "ريلمي": "realme", "ريالمي": "realme", "هونر": "honor", "اونر": "honor", "أونر": "honor", "فيفو": "vivo", "وان": "one", "ون": "one", "بيكسل": "pixel", "هواوي": "huawei", "موتورولا": "motorola", "موتو": "moto", "نوت": "note", "نوثينغ": "nothing", "برو": "pro", "ماكس": "max", "بلس": "plus", "الترا": "ultra", "ألترا": "ultra", "لايت": "lite", "ميني": "mini" };
+const squash = (s) => s.toLowerCase().replace(/\+/g, "plus").replace(/[^a-z0-9\u0600-\u06ff]/g, "");
+const tokens = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).split(/\s+/).map((t) => squash(AR[t] || t)).filter(Boolean);
+
+// A token starting with a digit must start a number: "14" is not in "Note 11 4G".
+const has = (key, t) => new RegExp((/^\d/.test(t) ? "(^|\\D)" : "") + t).test(key);
+
+const all = D.models.flatMap((b) => b.models.map((name) => ({ name, brand: b.brand, key: squash(b.brand + b.alias) + squash(name) })));
+let brand = "", limit = PAGE, model = null;
+
+function results() {
+  const t = tokens($("q").value), joined = t.join("");
+  const hit = all.filter((m) => (!brand || m.brand === brand) && t.every((x) => has(m.key, x)));
+  // Exact model first: "s24" should show S24 before S24 Ultra.
+  return joined ? hit.map((m, i) => [m, i]).sort((a, b) => b[0].key.endsWith(joined) - a[0].key.endsWith(joined) || a[1] - b[1]).map((x) => x[0]) : hit;
+}
+
+function el(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+function icon() {
+  const t = document.createElement("template");
+  t.innerHTML = '<svg aria-hidden="true"><use href="#wa"/></svg>';
+  return t.content;
+}
+function dot(c) {
+  const d = el("i", { className: "dot" });
+  d.style.background = c.hex;
+  return d;
+}
+
+function render() {
+  const r = results();
+  $("list").replaceChildren(...r.slice(0, limit).map((m) => {
+    const b = el("button", { type: "button", className: "btn wa", onclick: () => openOrder(m) }, icon(), "اطلب عبر واتساب");
+    b.setAttribute("aria-label", "اطلب عبر واتساب: " + m.name);
+    return el("li", { className: "m" },
+      el("div", {},
+        el("h3", {}, el("bdi", { dir: "ltr" }, m.name)),
+        el("p", {}, el("span", { className: "ok" }, "متوفر"), ...D.colors.map((c) => el("span", {}, dot(c), c.name))),
+        el("p", {}, D.types.join(" · "))),
+      b);
+  }));
+  $("count").textContent = r.length ? "عدد الموديلات المتوفرة: " + r.length : "ما لقيناش هذا الموديل في القائمة. اسقسينا في واتساب.";
+  $("more").hidden = r.length <= limit;
+  const q = $("q").value.trim();
+  $("miss").href = wa("السلام عليكم، ما لقيتش موديل تليفوني في الموقع." + (q ? "\nالموديل: " + q : "\nالموديل: ") + "\nكاين أنتيشوك ولا بوشات SMTT ليه؟");
+}
+
+const chips = ["", ...D.models.map((b) => b.brand)].map((name) => {
+  const b = el("button", { type: "button", onclick: () => {
+    brand = name; limit = PAGE;
+    chips.forEach((c) => c.setAttribute("aria-pressed", c === b));
+    render();
+  } }, name || "الكل");
+  b.setAttribute("aria-pressed", !name);
+  return b;
+});
+$("brands").append(...chips);
+$("q").oninput = () => { $("q").dir = /^\s*[a-z0-9]/i.test($("q").value) ? "ltr" : "rtl"; limit = PAGE; render(); };
+$("more").onclick = () => { limit += 24; render(); };
+$("go").onclick = (e) => {
+  e.preventDefault();
+  $("q").focus({ preventScroll: true });
+  $("models").scrollIntoView();
+};
+
+// Order sheet
+const radios = (box, name, items) => box.replaceChildren(...items.map((it, i) =>
+  el("label", {}, el("input", { type: "radio", name, value: it.value, checked: i === 0, onchange: update }), el("span", {}, ...it.label))));
+const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+const MODES = { home: "للدار", desk: "للمكتب" };
+
+radios($("types"), "type", D.types.map((t) => ({ value: t, label: [t] })));
+radios($("colors"), "color", D.colors.map((c) => ({ value: c.name, label: [dot(c), c.name] })));
+$("wil").append(el("option", { value: "" }, "اختار ولايتك"), ...D.delivery.map((w, i) => el("option", { value: i }, w.name)));
+
+function openOrder(m) {
+  model = m;
+  $("dm").replaceChildren(el("bdi", { dir: "ltr" }, m.name));
+  $("err").hidden = true;
+  $("wil").removeAttribute("aria-invalid");
+  update();
+  $("dlg").showModal();
+}
+function pickWilaya() {
+  const w = D.delivery[$("wil").value];
+  const modes = w ? Object.keys(MODES).filter((k) => w[k] != null) : [];
+  radios($("modes"), "mode", modes.map((k) => ({ value: k, label: [MODES[k] + " " + dz(w[k])] })));
+  $("modeF").hidden = !modes.length;
+  if (w) { $("err").hidden = true; $("wil").removeAttribute("aria-invalid"); }
+  update();
+}
+function update() {
+  if (!model) return;
+  const w = $("wil").value === "" ? null : D.delivery[$("wil").value];
+  const mode = picked("mode");
+  const fee = w ? w[mode] : null;
+  $("del").textContent = w ? dz(fee) : "اختار الولاية";
+  $("tot").textContent = w ? dz(D.price + fee) : "–";
+  // LRM keeps a trailing "+" on the right side of the model name in an RTL chat.
+  $("send").href = w ? wa([
+    "السلام عليكم، حاب نطلب:",
+    "الموديل: \u200e" + model.name + "\u200e",
+    "النوع: " + picked("type") + " SMTT",
+    "اللون: " + picked("color"),
+    "السعر: " + dz(D.price),
+    "الولاية: " + w.name,
+    "التوصيل " + MODES[mode] + ": " + dz(fee),
+    "المجموع: " + dz(D.price + fee),
+    "الدفع عند الاستلام",
+  ].join("\n")) : "#";
+}
+$("wil").onchange = pickWilaya;
+$("send").onclick = (e) => {
+  if ($("wil").value === "") {
+    e.preventDefault();
+    $("err").hidden = false;
+    $("wil").setAttribute("aria-invalid", "true");
+    $("wil").focus();
+    return;
+  }
+  fbq("track", "Contact", { content_name: model.name, content_category: picked("type") });
+};
+$("miss").onclick = () => fbq("track", "Contact", { content_name: "ما لقيتش موديلي" });
+$("foot").href = wa("السلام عليكم");
+$("foot").onclick = () => fbq("track", "Contact", { content_name: "footer" });
+$("x").onclick = () => $("dlg").close();
+$("dlg").onclick = (e) => { if (e.target === $("dlg")) $("dlg").close(); };
+render();
