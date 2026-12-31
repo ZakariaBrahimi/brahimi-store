@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{{NAME}} | أنتيشوك SMTT بـ {{PRICE}} دج</title>
-<meta name="description" content="شوف موديل تليفونك واطلب أنتيشوك SMTT بـ {{PRICE}} دج. الدفع عند الاستلام.">
+<title>{{NAME}} | أنتيشوك SMTT من {{PRICE}} دج</title>
+<meta name="description" content="اختار الغلاف، شوف موديل تليفونك واطلب. أنتيشوك SMTT من {{PRICE}} دج. الدفع عند الاستلام.">
 <meta name="theme-color" content="#b79cff">
 <meta property="og:title" content="{{NAME}} | أنتيشوك SMTT">
-<meta property="og:description" content="{{PRICE}} دج، والدفع عند الاستلام. شوف موديل تليفونك.">
+<meta property="og:description" content="من {{PRICE}} دج، والدفع عند الاستلام. شوف موديل تليفونك.">
 <meta property="og:type" content="website">
 {{OG}}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b79cff'/%3E%3Crect x='10' y='5' width='12' height='22' rx='3' fill='%2317131f'/%3E%3C/svg%3E">
 <link rel="preload" href="/alexandria-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/case-1.webp" as="image" fetchpriority="high">
 <style>{{CSS}}</style>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -25,43 +24,44 @@ fbq('init','{{PIXEL}}');fbq('track','PageView');
 <header class="hero"><div class="w">
 <p class="top"><bdi dir="ltr">{{NAME}}</bdi></p>
 <div class="hg">
-<div><h1>أنتيشوك SMTT</h1><p class="price">{{PRICE}} دج <small>والدفع عند الاستلام</small></p></div>
-<img src="/case-1.webp" width="554" height="554" alt="غلاف SMTT أسود مطفي في اليد" fetchpriority="high">
-<a class="btn" href="#models" id="go">شوف موديل تليفونك</a>
+<div><h1>أنتيشوك SMTT</h1><p class="price">اختار الغلاف تاعك <small>والدفع عند الاستلام</small></p></div>
+<div class="cards">{{CARDS}}</div>
 </div></div></header>
 <main>
 <section class="sec w" id="models" aria-labelledby="mh">
 <h2 id="mh">واش من تليفون عندك؟</h2>
+<div class="tabs" role="group" aria-label="نوع الغلاف">{{TABS}}</div>
 <div class="find"><div class="sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
 <input id="q" type="search" placeholder="اكتب الموديل، مثلا A16" aria-label="ابحث عن موديل تليفونك" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
 <div class="chips" id="brands" role="group" aria-label="اختار الماركة"></div></div>
 <p class="count" id="count" role="status"></p>
 <ul class="list" id="list"></ul>
 <button class="btn more" id="more" type="button">زيد شوف موديلات</button>
+<button class="btn more" id="other" type="button" hidden></button>
 <div class="miss"><h2>ما لقيتش موديلك؟</h2><p>ابعثلنا اسم تليفونك في واتساب ونقولولك إذا كاين.</p>
 <a class="btn wa" id="miss" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>اسقسينا في واتساب</a></div>
 </section>
 <section class="w" aria-labelledby="ph"><h2 id="ph">شوفها من قريب</h2>
-<div class="pics" tabindex="0" role="region" aria-label="صور المنتج">{{PICS}}</div></section>
+<h3 class="ph">شفاف بالحلقة</h3><div class="pics" tabindex="0" role="region" aria-label="صور الغلاف الشفاف بالحلقة">{{RING}}</div>
+<h3 class="ph">أسود</h3><div class="pics" tabindex="0" role="region" aria-label="صور الغلاف الأسود">{{PICS}}</div></section>
 <section class="sec w" aria-labelledby="fh"><h2 id="fh">أسئلة يسقسيوها بزاف</h2>
-<details><summary>كيفاش نطلب؟</summary><p>حوّس على موديل تليفونك، اضغط على "اطلب"، اختار الولاية، اكتب اسمك ورقمك وأكّد. وإذا تحب، اطلب عبر واتساب برسالة واجدة.</p></details>
+<details><summary>كيفاش نطلب؟</summary><p>اختار الغلاف، حوّس على موديل تليفونك، اضغط على "اطلب"، اختار الولاية، اكتب اسمك ورقمك وأكّد. وإذا تحب، اطلب عبر واتساب برسالة واجدة.</p></details>
 <details><summary>كيفاش نخلّص؟</summary><p>الدفع عند الاستلام: تخلّص كي توصلك السلعة.</p></details>
 <details><summary>شحال التوصيل؟</summary><p>على حساب الولاية. كي تختار ولايتك يبانلك سعر التوصيل والمجموع قبل ما تبعث الطلب. ما لقيتش ولايتك في القائمة؟ اسقسينا في واتساب.</p></details>
-<details><summary>واش من ألوان كاينين؟</summary><p>كاين اللون الأسود برك.</p></details>
+<details><summary>واش الفرق بين الزوج؟</summary><p>الجديد شفاف مطفي، حوافه سودا وفيه حلقة سودا من ورا. الأسود كامل أسود مطفي. كل واحد عندو السعر تاعو والموديلات تاعو.</p></details>
 <details><summary>ما نعرفش موديل تليفوني، واش ندير؟</summary><p>ادخل للإعدادات (Paramètres) ثم "À propos du téléphone" وتلقى الاسم تما. ولا اسقسينا في واتساب ونعاونوك.</p></details>
 </section></main>
 <footer><div class="w"><bdi dir="ltr">{{NAME}}</bdi><span>واتساب: <a id="foot" target="_blank" rel="noopener" dir="ltr">{{PHONE}}</a></span></div></footer>
 <dialog id="dlg" aria-labelledby="dm"><form class="sh" id="form" novalidate>
 <header><h2 id="dm"></h2><button class="x" id="x" type="button" aria-label="سكّر">×</button></header>
-<fieldset id="typeF"><legend>النوع</legend><div class="seg" id="types"></div></fieldset>
-<fieldset><legend>اللون</legend><div class="seg" id="colors"></div></fieldset>
+<fieldset><legend>الغلاف</legend><div class="seg" id="types"></div></fieldset>
 <div><label class="lb" for="wil">الولاية</label><select id="wil"></select><p class="err" id="err" role="alert" hidden>اختار ولايتك باش نحسبولك التوصيل</p></div>
 <fieldset id="modeF" hidden><legend>وين يوصلك؟</legend><div class="seg" id="modes"></div></fieldset>
 <div><label class="lb" for="name">الاسم الكامل</label><input class="in" id="name" name="name" autocomplete="name" maxlength="80" required><p class="err" id="name-e" hidden>اكتب اسمك</p></div>
 <div><label class="lb" for="phone">رقم الهاتف</label><input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" required><p class="err" id="phone-e" hidden>الرقم لازم يبدا بـ05 ولا 06 ولا 07 وفيه 10 أرقام</p></div>
 <div id="addrF" hidden><label class="lb" for="address">البلدية والعنوان</label><input class="in" id="address" name="address" autocomplete="street-address" maxlength="200"><p class="err" id="address-e" hidden>اكتب البلدية والعنوان باش يوصلك للدار</p></div>
 <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-<dl aria-live="polite"><div><dt>السلعة</dt><dd>{{PRICE}} دج</dd></div><div><dt>التوصيل</dt><dd id="del"></dd></div><div class="tot"><dt>المجموع</dt><dd id="tot"></dd></div></dl>
+<dl aria-live="polite"><div><dt>السلعة</dt><dd id="item"></dd></div><div><dt>التوصيل</dt><dd id="del"></dd></div><div class="tot"><dt>المجموع</dt><dd id="tot"></dd></div></dl>
 <p class="err" id="fail" role="alert" hidden></p>
 <button class="btn" id="submit" type="submit">أكّد الطلب</button>
 <p class="cod">الدفع عند الاستلام</p>
@@ -69,7 +69,7 @@ fbq('init','{{PIXEL}}');fbq('track','PageView');
 </form>
 <div class="sh" id="done" tabindex="-1" hidden>
 <h2>طلبك تسجّل</h2>
-<dl><div><dt>رقم الطلب</dt><dd id="d-n"></dd></div><div><dt>الموديل</dt><dd id="d-m"></dd></div><div><dt>النوع</dt><dd id="d-t"></dd></div><div><dt>الهاتف</dt><dd id="d-p" dir="ltr"></dd></div><div class="tot"><dt>تخلّص عند الاستلام</dt><dd id="d-s"></dd></div></dl>
+<dl><div><dt>رقم الطلب</dt><dd id="d-n"></dd></div><div><dt>الموديل</dt><dd id="d-m"></dd></div><div><dt>الغلاف</dt><dd id="d-t"></dd></div><div><dt>الهاتف</dt><dd id="d-p" dir="ltr"></dd></div><div class="tot"><dt>تخلّص عند الاستلام</dt><dd id="d-s"></dd></div></dl>
 <button class="btn" id="ok" type="button">رجوع للمتجر</button>
 <a class="alt" id="d-w" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>حاب تبدّل حاجة؟ كلّمنا في واتساب</a>
 </div></dialog>

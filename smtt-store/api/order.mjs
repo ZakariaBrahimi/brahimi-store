@@ -18,7 +18,7 @@ export async function POST(request) {
     await sql`insert into orders (id, model, type, color, wilaya, mode, address, name, phone, price, delivery)
       values (${o.id}, ${o.model}, ${o.type}, ${o.color}, ${o.wilaya}, ${o.mode}, ${o.address}, ${o.name}, ${o.phone}, ${o.price}, ${o.delivery})
       on conflict (id) do update set model = excluded.model, type = excluded.type, color = excluded.color, wilaya = excluded.wilaya,
-        mode = excluded.mode, address = excluded.address, name = excluded.name, phone = excluded.phone, delivery = excluded.delivery
+        mode = excluded.mode, address = excluded.address, name = excluded.name, phone = excluded.phone, price = excluded.price, delivery = excluded.delivery
       where orders.status = 'new'`; // same id = the customer retried, maybe after a correction
     const [saved] = await sql`select number, price + delivery as total from orders where id = ${o.id}`;
     return saved ? json(saved) : json({ error: "server" }, 409);

@@ -1,8 +1,6 @@
 import config from "../data/config.mjs";
 import delivery from "../data/delivery.mjs";
-import models from "../data/models.mjs";
 
-const known = new Set(models.flatMap((b) => b.models));
 const text = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "");
 
 // Accepts 0550..., +213550..., 00213550..., spaces and Arabic digits. Returns 0XXXXXXXXX or "".
@@ -15,17 +13,17 @@ export function phoneNumber(v) {
 export function readOrder(b) {
   if (!b || typeof b !== "object") return { error: "body" };
   const w = delivery.find((x) => x.name === b.wilaya);
+  const p = config.products.find((x) => x.name === b.type || (x.was && x.was === b.type));
   const order = {
-    id: b.id, model: b.model, type: b.type, color: b.color, wilaya: w?.name, mode: b.mode,
+    id: b.id, model: b.model, type: p?.name, color: p?.color, wilaya: w?.name, mode: b.mode,
     address: b.mode === "home" ? text(b.address, 200) : "",
     name: text(b.name, 80), phone: phoneNumber(b.phone),
-    price: config.price, delivery: w?.[b.mode],
+    price: p?.price, delivery: w?.[b.mode],
   };
   const bad = [
     ["id", !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(order.id)],
-    ["model", !known.has(order.model)],
-    ["type", !config.types.includes(order.type)],
-    ["color", !config.colors.some((c) => c.name === order.color)],
+    ["type", !p],
+    ["model", !p?.models.some((x) => x.models.includes(order.model))], // each case fits its own list of phones
     ["wilaya", !w],
     ["mode", !["home", "desk"].includes(order.mode) || !Number.isInteger(order.delivery)],
     ["name", order.name.length < 2],
