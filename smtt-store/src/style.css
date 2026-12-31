@@ -90,7 +90,6 @@ select[aria-invalid=true]{border-color:#c21f1f}
 .in[aria-invalid=true]{border-color:#c21f1f}
 .alt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:var(--wa);font-weight:700}.alt svg{width:20px;height:20px;flex:none}
 .btn[disabled]{opacity:.6;cursor:wait}
-.hint{font-size:14px;color:var(--mut);margin-top:6px}
 #done{outline:0}
 .err{color:#b01818;font-weight:600;font-size:15px;margin-top:6px}
 dl{display:grid;gap:6px;background:var(--bg);border-radius:var(--r);padding:14px}

@@ -57,10 +57,9 @@ fbq('init','{{PIXEL}}');fbq('track','PageView');
 <fieldset><legend>الغلاف</legend><div class="seg" id="types"></div></fieldset>
 <div><label class="lb" for="wil">الولاية</label><select id="wil"></select><p class="err" id="err" role="alert" hidden>اختار ولايتك باش نحسبولك التوصيل</p></div>
 <fieldset id="modeF" hidden><legend>وين يوصلك؟</legend><div class="seg" id="modes"></div></fieldset>
-<div><label class="lb" for="name">الاسم الكامل</label><input class="in" id="name" name="name" autocomplete="name" maxlength="60" required><p class="err" id="name-e" hidden>اكتب اسمك</p></div>
+<div><label class="lb" for="name">الاسم الكامل</label><input class="in" id="name" name="name" autocomplete="name" maxlength="80" required><p class="err" id="name-e" hidden>اكتب اسمك</p></div>
 <div><label class="lb" for="phone">رقم الهاتف</label><input class="in" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" required><p class="err" id="phone-e" hidden>الرقم لازم يبدا بـ05 ولا 06 ولا 07 وفيه 10 أرقام</p></div>
-<div id="placeF" hidden><label class="lb" for="place" id="placeL"></label><select id="place"></select><p class="hint" id="placeH" hidden></p><p class="err" id="place-e" hidden>اختار من القائمة</p></div>
-<div id="addrF" hidden><label class="lb" for="address" id="addrL">البلدية والعنوان</label><input class="in" id="address" name="address" autocomplete="street-address" maxlength="100"><p class="err" id="address-e" hidden>اكتب البلدية والعنوان باش يوصلك للدار</p></div>
+<div id="addrF" hidden><label class="lb" for="address">البلدية والعنوان</label><input class="in" id="address" name="address" autocomplete="street-address" maxlength="200"><p class="err" id="address-e" hidden>اكتب البلدية والعنوان باش يوصلك للدار</p></div>
 <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
 <dl aria-live="polite"><div><dt>السلعة</dt><dd id="item"></dd></div><div><dt>التوصيل</dt><dd id="del"></dd></div><div class="tot"><dt>المجموع</dt><dd id="tot"></dd></div></dl>
 <p class="err" id="fail" role="alert" hidden></p>

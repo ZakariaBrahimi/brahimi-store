@@ -16,7 +16,7 @@ button{background:#17131f;color:#fff;border-color:#17131f;font-weight:700;cursor
 </style></head><body><main><h1>الطلبات</h1>
 <form id="login"><label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password" dir="ltr" required><button>دخول</button></form>
 <p class="err" id="err" role="alert" hidden></p>
-<div id="app" hidden><div class="bar"><select id="f" aria-label="الحالة"></select><button id="re" type="button">تحديث</button><button id="csv" type="button">تحميل Excel (CSV)</button><button id="out" type="button">خروج</button></div><p class="mut" id="e"></p><p class="mut" id="n" role="status"></p><div id="list"></div></div>
+<div id="app" hidden><div class="bar"><select id="f" aria-label="الحالة"></select><button id="re" type="button">تحديث</button><button id="csv" type="button">تحميل Excel (CSV)</button><button id="out" type="button">خروج</button></div><p class="mut" id="n" role="status"></p><div id="list"></div></div>
 </main><script>
 const $ = (i) => document.getElementById(i);
 const ST = { new: "جديد", confirmed: "مؤكد", shipped: "تبعث", delivered: "وصل", cancelled: "ملغي" };
@@ -25,55 +25,15 @@ const store = { get: () => { try { return localStorage.pw || ""; } catch { retur
 let pw = store.get(), rows = [];
 const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const fail = (m) => { $("err").textContent = m; $("err").hidden = !m; };
-async function api(method, body, query = "") {
-  const r = await fetch("/api/admin" + query, { method, headers: { authorization: "Bearer " + pw, "content-type": "application/json" }, body: body && JSON.stringify(body) });
+async function api(method, body) {
+  const r = await fetch("/api/admin", { method, headers: { authorization: "Bearer " + pw, "content-type": "application/json" }, body: body && JSON.stringify(body) });
   if (r.status === 401) { store.set(""); $("app").hidden = true; $("login").hidden = false; throw new Error("كلمة السر غالطة"); }
   if (!r.ok) throw new Error("كاين مشكل. عاود من بعد.");
   return r.json();
 }
 async function load() {
-  try { rows = await api("GET"); store.set(pw); fail(""); $("login").hidden = true; $("app").hidden = false; draw(); if (!ecom) link(); }
+  try { rows = await api("GET"); store.set(pw); fail(""); $("login").hidden = true; $("app").hidden = false; draw(); }
   catch (e) { fail(e.message); }
-}
-let ecom = null;
-async function link() {
-  try { ecom = await api("GET", undefined, "?ecom"); } catch { return; }
-  $("e").className = ecom.error ? "err" : "mut";
-  $("e").textContent = !ecom.connected ? "E-com Delivery: مازال ما تربطش." : ecom.error ? ecom.error
-    : "E-com Delivery: مربوط." + (ecom.diff.length ? " أسعار التوصيل ما تتطابقش في: " + ecom.diff.map((d) => d.wilaya).join("، ") : "");
-  draw();
-}
-// The parcel at E-com: its tracking number, or why it is not there and a button to send it.
-function parcel(o) {
-  const box = el("div", { className: "act" });
-  if (o.tracking) box.append(el("span", {}, "E-com: ", el("bdi", { dir: "ltr" }, o.tracking)));
-  if (o.ecom_error) box.append(el("span", { className: "err" }, o.ecom_error));
-  if (o.tracking || !ecom?.connected || o.status === "cancelled") return box;
-  const b = el("button", { type: "button" }, "ابعث لـ E-com");
-  let pick = null, list = [];
-  b.onclick = async () => {
-    b.disabled = true;
-    try {
-      const desk = o.mode === "desk";
-      if (!pick && (desk ? !o.desk : !o.place)) {
-        const p = await (await fetch("/api/places?w=" + parseInt(o.wilaya, 10))).json();
-        list = desk ? p.desks : p.communes.map((name) => ({ name, code: "" }));
-        if (!list.length) throw new Error("ما قدرناش نجيبو القائمة من E-com. عاود من بعد.");
-        pick = el("select", {}, el("option", { value: "" }, desk ? "اختار المكتب" : "اختار البلدية"), ...list.map((x, i) => el("option", { value: i }, x.name)));
-        pick.setAttribute("aria-label", desk ? "المكتب" : "البلدية");
-        b.before(pick);
-      } else if (pick && pick.value === "") { pick.focus(); }
-      else {
-        const x = pick && list[pick.value];
-        Object.assign(o, await api("POST", { id: o.id, ...(x && { place: x.name, desk: x.code }) }));
-        fail("");
-        return draw();
-      }
-    } catch (e) { fail(e.message); }
-    b.disabled = false;
-  };
-  box.append(b);
-  return box;
 }
 function draw() {
   const list = rows.filter((o) => !$("f").value || o.status === $("f").value);
@@ -88,9 +48,8 @@ function draw() {
       el("div", { className: "h" }, el("span", {}, "#" + o.number + " ", el("bdi", { dir: "ltr" }, o.model)), el("span", {}, o.price + o.delivery + " دج")),
       el("div", {}, o.type + " · " + o.color),
       el("div", {}, o.name + " · ", el("bdi", { dir: "ltr" }, o.phone)),
-      el("div", {}, o.wilaya + " · " + MODE[o.mode] + " (" + o.delivery + " دج)" + (o.place ? " · " + o.place : "") + (o.address ? " · " + o.address : "")),
+      el("div", {}, o.wilaya + " · " + MODE[o.mode] + " (" + o.delivery + " دج)" + (o.address ? " · " + o.address : "")),
       el("div", { className: "mut" }, new Date(o.created_at).toLocaleString("fr-DZ", { timeZone: "Africa/Algiers" })),
-      parcel(o),
       el("div", { className: "act" }, s, el("a", { href: "tel:" + o.phone }, "اتصل"), el("a", { href: "https://wa.me/213" + o.phone.slice(1), target: "_blank", rel: "noopener" }, "واتساب")));
   }));
 }
@@ -102,8 +61,8 @@ $("login").onsubmit = (e) => { e.preventDefault(); pw = $("pw").value.trim(); lo
 $("csv").onclick = () => {
   // A leading = + - @ would run as a formula in Excel.
   const c = (v) => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
-  const out = [["رقم", "التاريخ", "الحالة", "الاسم", "الهاتف", "الولاية", "التوصيل", "البلدية / المكتب", "العنوان", "الموديل", "النوع", "اللون", "السعر", "سعر التوصيل", "المجموع", "رقم E-com"],
-    ...rows.map((o) => [o.number, new Date(o.created_at).toLocaleString("fr-DZ", { timeZone: "Africa/Algiers" }), ST[o.status], o.name, o.phone.replace(/(\d{4})(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4"), o.wilaya, MODE[o.mode], o.place, o.address, o.model, o.type, o.color, o.price, o.delivery, o.price + o.delivery, o.tracking || ""])];
+  const out = [["رقم", "التاريخ", "الحالة", "الاسم", "الهاتف", "الولاية", "التوصيل", "العنوان", "الموديل", "النوع", "اللون", "السعر", "سعر التوصيل", "المجموع"],
+    ...rows.map((o) => [o.number, new Date(o.created_at).toLocaleString("fr-DZ", { timeZone: "Africa/Algiers" }), ST[o.status], o.name, o.phone.replace(/(\d{4})(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4"), o.wilaya, MODE[o.mode], o.address, o.model, o.type, o.color, o.price, o.delivery, o.price + o.delivery])];
   const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + out.map((r) => r.map(c).join(",")).join("\r\n")], { type: "text/csv" })), download: "orders.csv" });
   a.click();
 };

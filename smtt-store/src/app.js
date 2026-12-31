@@ -92,36 +92,6 @@ const MODES = { home: "للدار", desk: "للمكتب" };
 const item = () => D.products.find((p) => p.name === picked("type"));
 $("wil").append(el("option", { value: "" }, "اختار ولايتك"), ...D.delivery.map((w, i) => el("option", { value: i }, w.name)));
 
-// E-com's communes and offices for the chosen wilaya. Without them the form asks as free text.
-const known = {}, NONE = { communes: [], desks: [] };
-let spot = NONE, loading = null;
-async function loadPlaces(w) {
-  const n = parseInt(w.name, 10);
-  try {
-    if (!known[n]) {
-      const res = await fetch("/api/places?w=" + n, { signal: AbortSignal.timeout?.(10000) });
-      if (res.ok) known[n] = await res.json();
-    }
-  } catch { /* the order can still be placed */ }
-  if (D.delivery[$("wil").value] === w) { spot = known[n] ?? NONE; showModes(w); }
-}
-const chosen = () => {
-  const mode = picked("mode"), i = $("place").value;
-  if (i === "") return { place: "", desk: "" };
-  return mode === "desk" ? { place: spot.desks[i].name, desk: spot.desks[i].code } : { place: spot.communes[i], desk: "" };
-};
-function showPlaces() {
-  const desk = picked("mode") === "desk", list = !picked("mode") ? [] : desk ? spot.desks.map((d) => d.name) : spot.communes;
-  $("placeL").textContent = desk ? "المكتب اللي تجيب منو" : "البلدية";
-  $("placeF").hidden = !list.length;
-  $("addrL").textContent = spot.communes.length ? "العنوان" : "البلدية والعنوان";
-  $("place").replaceChildren(el("option", { value: "" }, desk ? "اختار المكتب" : "اختار البلدية"), ...list.map((name, i) => el("option", { value: i }, name)));
-  if (list.length === 1) $("place").value = "0";
-  flag("place", false);
-  update();
-}
-$("place").onchange = () => { flag("place", false); update(); };
-
 let orderId = null, sending = false;
 function openOrder(m) {
   model = m;
@@ -140,19 +110,11 @@ function openOrder(m) {
 }
 function pickWilaya() {
   const w = D.delivery[$("wil").value];
-  spot = NONE;
-  showModes(w);
-  loading = w ? loadPlaces(w) : null;
-}
-function showModes(w) {
-  const any = spot.communes.length || spot.desks.length, before = picked("mode");
-  // Offer only what E-com serves there.
-  const modes = w ? Object.keys(MODES).filter((k) => w[k] != null && (!any || (k === "home" ? spot.communes : spot.desks).length)) : [];
-  radios($("modes"), "mode", modes.map((k, i) => ({ value: k, on: modes.includes(before) ? k === before : !i, label: [MODES[k] + " " + dz(w[k])] })));
-  for (const r of $("modes").querySelectorAll("input")) r.onchange = showPlaces;
+  const modes = w ? Object.keys(MODES).filter((k) => w[k] != null) : [];
+  radios($("modes"), "mode", modes.map((k) => ({ value: k, label: [MODES[k] + " " + dz(w[k])] })));
   $("modeF").hidden = !modes.length;
   if (w) { $("err").hidden = true; $("wil").removeAttribute("aria-invalid"); }
-  showPlaces();
+  update();
 }
 function update() {
   if (!model) return;
@@ -160,9 +122,6 @@ function update() {
   const mode = picked("mode"), p = item();
   const fee = w ? w[mode] : null;
   $("addrF").hidden = mode !== "home";
-  const at = chosen(), hint = mode === "desk" && at.desk ? spot.desks[$("place").value].address : "";
-  $("placeH").textContent = hint;
-  $("placeH").hidden = !hint;
   $("del").textContent = w ? dz(fee) : "اختار الولاية";
   $("item").textContent = dz(p.price);
   $("tot").textContent = w ? dz(p.price + fee) : "–";
@@ -174,7 +133,6 @@ function update() {
     "اللون: " + p.color,
     "السعر: " + dz(p.price),
     "الولاية: " + w.name,
-    ...(at.place ? [(mode === "desk" ? "المكتب: " : "البلدية: ") + at.place] : []),
     "التوصيل " + MODES[mode] + ": " + dz(fee),
     "المجموع: " + dz(p.price + fee),
     "الدفع عند الاستلام",
@@ -196,7 +154,6 @@ $("send").onclick = (e) => {
 const phoneOk = (v) => /^0[567]\d{8}$/.test(v.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s().\-]/g, "").replace(/^(\+|00)213/, "0").replace(/^00/, "0"));
 const bad = {
   wil: () => $("wil").value === "",
-  place: () => !$("placeF").hidden && $("place").value === "",
   name: () => $("name").value.trim().length < 2,
   phone: () => !phoneOk($("phone").value),
   address: () => picked("mode") === "home" && $("address").value.trim().length < 3,
@@ -206,15 +163,12 @@ for (const id of ["name", "phone", "address"]) $(id).oninput = () => { if ($(id)
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   if (sending) return;
-  sending = true;
-  await loading; // the commune list may still be on its way
-  sending = false;
   const wrong = Object.keys(bad).filter((id) => flag(id, bad[id]()));
   if (wrong.length) { $(wrong[0]).focus(); return; }
   const m = model, id = orderId, type = picked("type"), price = item().price;
   const order = {
     id, model: m.name, type, wilaya: D.delivery[$("wil").value].name, mode: picked("mode"),
-    name: $("name").value, phone: $("phone").value, address: $("address").value, ...chosen(), website: $("website").value,
+    name: $("name").value, phone: $("phone").value, address: $("address").value, website: $("website").value,
   };
   sending = true;
   $("submit").disabled = true;
