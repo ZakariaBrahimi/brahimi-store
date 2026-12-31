@@ -16,8 +16,9 @@ export function readOrder(b) {
   const p = config.products.find((x) => x.name === b.type || (x.was && x.was === b.type));
   const order = {
     id: b.id, model: b.model, type: p?.name, color: p?.color, wilaya: w?.name, mode: b.mode,
-    address: b.mode === "home" ? text(b.address, 200) : "",
-    name: text(b.name, 80), phone: phoneNumber(b.phone),
+    address: b.mode === "home" ? text(b.address, 100) : "",
+    place: text(b.place, 100), desk: b.mode === "desk" ? text(b.desk, 20) : "",
+    name: text(b.name, 60), phone: phoneNumber(b.phone),
     price: p?.price, delivery: w?.[b.mode],
   };
   const bad = [
