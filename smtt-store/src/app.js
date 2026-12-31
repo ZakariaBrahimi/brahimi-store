@@ -9,7 +9,7 @@ const tokens = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexO
 // A token starting with a digit must start a number: "14" is not in "Note 11 4G".
 const has = (key, t) => new RegExp((/^\d/.test(t) ? "(^|\\D)" : "") + t).test(key);
 
-const all = D.models.flatMap((b) => b.models.map((name) => ({ name, brand: b.brand, key: squash(b.brand + b.alias) + squash(name) })));
+const all = D.models.flatMap((b) => b.models.map((name) => ({ name, brand: b.brand, key: squash(b.brand + b.alias) + name.split("/").map(squash).join("_") })));
 let brand = "", limit = PAGE, model = null;
 
 function results() {
@@ -45,7 +45,7 @@ function render() {
   $("count").textContent = r.length ? "عدد الموديلات المتوفرة: " + r.length : "ما لقيناش هذا الموديل في القائمة. اسقسينا في واتساب.";
   $("more").hidden = r.length <= limit;
   const q = $("q").value.trim();
-  $("miss").href = wa("السلام عليكم، ما لقيتش موديل تليفوني في الموقع." + (q ? "\nالموديل: " + q : "\nالموديل: ") + "\nكاين أنتيشوك ولا بوشات SMTT ليه؟");
+  $("miss").href = wa("السلام عليكم، ما لقيتش موديل تليفوني في الموقع." + (q ? "\nالموديل: " + q : "\nالموديل: ") + "\nكاين أنتيشوك SMTT ليه؟");
 }
 
 const chips = ["", ...D.models.map((b) => b.brand)].map((name) => {
@@ -78,6 +78,7 @@ const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.
 const MODES = { home: "للدار", desk: "للمكتب" };
 
 radios($("types"), "type", D.types.map((t) => ({ value: t, label: [t] })));
+$("typeF").hidden = D.types.length < 2; // nothing to choose
 radios($("colors"), "color", D.colors.map((c) => ({ value: c.name, label: [dot(c), c.name] })));
 $("wil").append(el("option", { value: "" }, "اختار ولايتك"), ...D.delivery.map((w, i) => el("option", { value: i }, w.name)));
 

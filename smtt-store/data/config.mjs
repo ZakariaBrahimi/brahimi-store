@@ -4,6 +4,6 @@ export default {
   price: 1600,
   whatsapp: "213563286169", // 0563286169
   pixelId: "1117151633587369", // "ayoub 16"
-  types: ["أنتيشوك", "بوشات"],
+  types: ["أنتيشوك"],
   colors: [{ name: "أسود", hex: "#1b1b1d" }],
 };

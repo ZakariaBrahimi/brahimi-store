@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{{NAME}} | أنتيشوك وبوشات SMTT بـ {{PRICE}} دج</title>
-<meta name="description" content="شوف موديل تليفونك واطلب أنتيشوك ولا بوشات SMTT بـ {{PRICE}} دج عبر واتساب. الدفع عند الاستلام.">
+<title>{{NAME}} | أنتيشوك SMTT بـ {{PRICE}} دج</title>
+<meta name="description" content="شوف موديل تليفونك واطلب أنتيشوك SMTT بـ {{PRICE}} دج. الدفع عند الاستلام.">
 <meta name="theme-color" content="#b79cff">
-<meta property="og:title" content="{{NAME}} | أنتيشوك وبوشات SMTT">
+<meta property="og:title" content="{{NAME}} | أنتيشوك SMTT">
 <meta property="og:description" content="{{PRICE}} دج، والدفع عند الاستلام. شوف موديل تليفونك.">
 <meta property="og:type" content="website">
 {{OG}}
@@ -25,7 +25,7 @@ fbq('init','{{PIXEL}}');fbq('track','PageView');
 <header class="hero"><div class="w">
 <p class="top"><bdi dir="ltr">{{NAME}}</bdi></p>
 <div class="hg">
-<div><h1>أنتيشوك وبوشات SMTT</h1><p class="price">{{PRICE}} دج <small>والدفع عند الاستلام</small></p></div>
+<div><h1>أنتيشوك SMTT</h1><p class="price">{{PRICE}} دج <small>والدفع عند الاستلام</small></p></div>
 <img src="/case-1.webp" width="554" height="554" alt="غلاف SMTT أسود مطفي في اليد" fetchpriority="high">
 <a class="btn" href="#models" id="go">شوف موديل تليفونك</a>
 </div></div></header>
@@ -44,16 +44,16 @@ fbq('init','{{PIXEL}}');fbq('track','PageView');
 <section class="w" aria-labelledby="ph"><h2 id="ph">شوفها من قريب</h2>
 <div class="pics" tabindex="0" role="region" aria-label="صور المنتج">{{PICS}}</div></section>
 <section class="sec w" aria-labelledby="fh"><h2 id="fh">أسئلة يسقسيوها بزاف</h2>
-<details><summary>كيفاش نطلب؟</summary><p>حوّس على موديل تليفونك، اضغط على "اطلب"، اختار النوع والولاية، اكتب اسمك ورقمك وأكّد. وإذا تحب، اطلب عبر واتساب برسالة واجدة.</p></details>
+<details><summary>كيفاش نطلب؟</summary><p>حوّس على موديل تليفونك، اضغط على "اطلب"، اختار الولاية، اكتب اسمك ورقمك وأكّد. وإذا تحب، اطلب عبر واتساب برسالة واجدة.</p></details>
 <details><summary>كيفاش نخلّص؟</summary><p>الدفع عند الاستلام: تخلّص كي توصلك السلعة.</p></details>
 <details><summary>شحال التوصيل؟</summary><p>على حساب الولاية. كي تختار ولايتك يبانلك سعر التوصيل والمجموع قبل ما تبعث الطلب. ما لقيتش ولايتك في القائمة؟ اسقسينا في واتساب.</p></details>
-<details><summary>واش من أنواع وألوان كاينين؟</summary><p>كاين أنتيشوك وبوشات SMTT، باللون الأسود.</p></details>
+<details><summary>واش من ألوان كاينين؟</summary><p>كاين اللون الأسود برك.</p></details>
 <details><summary>ما نعرفش موديل تليفوني، واش ندير؟</summary><p>ادخل للإعدادات (Paramètres) ثم "À propos du téléphone" وتلقى الاسم تما. ولا اسقسينا في واتساب ونعاونوك.</p></details>
 </section></main>
 <footer><div class="w"><bdi dir="ltr">{{NAME}}</bdi><span>واتساب: <a id="foot" target="_blank" rel="noopener" dir="ltr">{{PHONE}}</a></span></div></footer>
 <dialog id="dlg" aria-labelledby="dm"><form class="sh" id="form" novalidate>
 <header><h2 id="dm"></h2><button class="x" id="x" type="button" aria-label="سكّر">×</button></header>
-<fieldset><legend>النوع</legend><div class="seg" id="types"></div></fieldset>
+<fieldset id="typeF"><legend>النوع</legend><div class="seg" id="types"></div></fieldset>
 <fieldset><legend>اللون</legend><div class="seg" id="colors"></div></fieldset>
 <div><label class="lb" for="wil">الولاية</label><select id="wil"></select><p class="err" id="err" role="alert" hidden>اختار ولايتك باش نحسبولك التوصيل</p></div>
 <fieldset id="modeF" hidden><legend>وين يوصلك؟</legend><div class="seg" id="modes"></div></fieldset>
